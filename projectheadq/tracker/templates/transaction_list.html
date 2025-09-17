@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+
+{% block title %}
+<title>transaction list</title>
+{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4 mt-5">My Transactions</h2>
+
+<!-- Add New Transaction Button -->
+<a href="{% url 'add_transaction' %}" class="btn btn-primary mb-3">+ Add Transaction</a>
+
+<!-- Filter Form (by date & category) -->
+<form method="get" class="mb-4 d-flex gap-2">
+    <input type="date" name="date" value="{{ request.GET.date }}" class="form-control" />
+    <select name="category" class="form-control">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>
+                {{ cat.name }} ({{ cat.type }})
+            </option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+</form>
+
+<!-- Transactions Table -->
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for tx in transactions %}
+        <tr>
+            <td>{{ tx.date }}</td>
+            <td>{{ tx.category.name }}</td>
+            <td>
+                {% if tx.category.type == 'income' %}
+                    <span class="text-success">+{{ tx.amount }}</span>
+                {% else %}
+                    <span class="text-danger">-{{ tx.amount }}</span>
+                {% endif %}
+            </td>
+            <td>{{ tx.description|default:"--" }}</td>
+            <td>
+                <a href="{% url 'edit_transaction' tx.id %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'transaction_delete' tx.id %}" class="btn btn-sm btn-danger">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" class="text-center">No transactions found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
